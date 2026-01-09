@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Student Feedback Form - Share your feedback with us" />
+  <title>Student Feedback Form</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="icon">💬</div>
+      <h1>Student Feedback</h1>
+      <p class="subtitle">We value your thoughts and suggestions</p>
+    </div>
+
+    <form id="feedbackForm">
+      <div class="form-group">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your name" required />
+      </div>
+      
+      <div class="form-group">
+        <label for="message">Your Feedback</label>
+        <textarea id="message" name="message" placeholder="Share your thoughts, suggestions, or concerns..." required></textarea>
+      </div>
+      
+      <button type="submit" id="submitBtn">
+        <span class="btn-text">Submit Feedback</span>
+        <span class="btn-loader" style="display: none;">Submitting...</span>
+      </button>
+    </form>
+
+    <div id="messageBox" class="message-box"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const messageBox = document.getElementById('messageBox');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoader = submitBtn.querySelector('.btn-loader');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('name').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!name || !message) {
+        showMessage('Please fill in all fields', 'error');
+        return;
+      }
+
+      // Show loading state
+      submitBtn.disabled = true;
+      btnText.style.display = 'none';
+      btnLoader.style.display = 'inline';
+
+      try {
+        const response = await fetch('/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, message })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showMessage('Thank you! Your feedback has been submitted successfully.', 'success');
+          form.reset();
+        } else {
+          showMessage(data.message || 'Something went wrong. Please try again.', 'error');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showMessage('Failed to connect to server. Please try again later.', 'error');
+      } finally {
+        // Reset button state
+        submitBtn.disabled = false;
+        btnText.style.display = 'inline';
+        btnLoader.style.display = 'none';
+      }
+    });
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = `message-box ${type}`;
+      messageBox.style.display = 'block';
+
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        messageBox.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+
+</body>
+</html>

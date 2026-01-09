@@ -1,0 +1,19 @@
+{
+  "name": "feedback-form-backend",
+  "version": "1.0.0",
+  "description": "Student Feedback Form Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["feedback", "student", "mongodb"],
+  "author": "Shruti Jadhav",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^5.2.1",
+    "mongoose": "^9.1.2"
+  }
+}
